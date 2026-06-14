@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}All Complaints{% endblock %}
+{% block page_title %}All Complaints{% endblock %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-header bg-transparent">
+    <form class="row g-2" method="GET">
+      <div class="col-md-4">
+        <input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search title, description, category...">
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Statuses</option>
+          {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if current_status==s }}>{{ s }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="priority" class="form-select form-select-sm">
+          <option value="">All Priority</option>
+          {% for p in ['Low','Medium','High'] %}<option value="{{ p }}" {{ 'selected' if current_priority==p }}>{{ p }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-sm btn-primary" type="submit">Filter</button>
+        <a href="{{ url_for('admin.export_excel', status=current_status, priority=current_priority, q=search) }}" class="btn btn-sm btn-success" title="Export Excel (respects filters)"><i class="bi bi-file-earmark-excel"></i></a>
+        <a href="{{ url_for('admin.export_pdf', status=current_status, priority=current_priority, q=search) }}" class="btn btn-sm btn-danger" title="Export PDF (respects filters)"><i class="bi bi-file-earmark-pdf"></i></a>
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>ID</th><th>Title</th><th>User</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for c in pagination.items %}
+          <tr>
+            <td>#{{ c.id }}</td>
+            <td>{{ c.title }}</td>
+            <td>{{ c.owner.full_name }}</td>
+            <td>{{ c.category }}</td>
+            <td><span class="priority-{{ c.priority }}">{{ c.priority }}</span></td>
+            <td><span class="status-badge st-{{ c.status|replace(' ','') }}">{{ c.status }}</span></td>
+            <td class="text-secondary small">{{ c.created_at.strftime('%d %b %Y') }}</td>
+            <td><a href="{{ url_for('main.view_complaint', cid=c.id) }}" class="btn btn-sm btn-outline-secondary">Manage</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-secondary py-4">No complaints found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if pagination.pages > 1 %}
+  <div class="card-footer bg-transparent">
+    <nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      {% for p in range(1, pagination.pages + 1) %}
+      <li class="page-item {{ 'active' if p==pagination.page }}">
+        <a class="page-link" href="{{ url_for('admin.complaints', page=p, status=current_status, priority=current_priority, q=search) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

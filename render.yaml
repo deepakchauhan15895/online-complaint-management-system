@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: complaint-management-system
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python init_db.py && gunicorn run:app --workers 2 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: complaint-db
+          property: connectionString
+      # Email settings: declared here, but you enter the actual secret values
+      # in the Render dashboard (Environment tab) so they never go to GitHub.
+      - key: MAIL_SERVER
+        value: smtp.gmail.com
+      - key: MAIL_PORT
+        value: "587"
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+
+databases:
+  - name: complaint-db
+    plan: free
+    databaseName: complaintdb
+    user: complaintdb

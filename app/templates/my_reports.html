@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My Reports{% endblock %}
+{% block page_title %}My Reports{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-end gap-2 mb-3">
+  <a href="{{ url_for('main.my_export_excel') }}" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel"></i> Export Excel</a>
+  <a href="{{ url_for('main.my_export_pdf') }}" class="btn btn-danger btn-sm"><i class="bi bi-file-earmark-pdf"></i> Export PDF</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-transparent"><h6 class="mb-0">My Complaints by Status</h6></div>
+      <div class="card-body">
+        {% for status, count in by_status.items() %}
+        {% set pct = (count / total * 100) | round | int %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>{{ status }}</span><span>{{ count }} ({{ pct }}%)</span></div>
+          <div class="progress" style="height:9px"><div class="progress-bar" style="width:{{ pct }}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header bg-transparent"><h6 class="mb-0">My Complaints by Priority</h6></div>
+      <div class="card-body">
+        {% for pr, count in by_priority.items() %}
+        {% set pct = (count / total * 100) | round | int %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span>{{ pr }}</span><span>{{ count }} ({{ pct }}%)</span></div>
+          <div class="progress" style="height:9px">
+            <div class="progress-bar {{ 'bg-danger' if pr=='High' else 'bg-warning' if pr=='Medium' else 'bg-success' }}" style="width:{{ pct }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+        <hr>
+        <h6 class="mb-2">By Category</h6>
+        {% for cat, count in by_category.items() %}
+        <div class="d-flex justify-content-between small border-bottom py-1"><span>{{ cat }}</span><strong>{{ count }}</strong></div>
+        {% else %}
+        <p class="text-secondary small mb-0">No complaints yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

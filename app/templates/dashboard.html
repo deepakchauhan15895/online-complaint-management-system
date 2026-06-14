@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card bg-grad-blue">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-num">{{ stats.total }}</div><div class="stat-label">Total Complaints</div></div>
+        <i class="bi bi-clipboard-data"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card bg-grad-orange">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-num">{{ stats.open }}</div><div class="stat-label">Open</div></div>
+        <i class="bi bi-folder2-open"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card bg-grad-purple">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-num">{{ stats.in_progress }}</div><div class="stat-label">In Progress</div></div>
+        <i class="bi bi-hourglass-split"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card bg-grad-green">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-num">{{ stats.resolved }}</div><div class="stat-label">Resolved</div></div>
+        <i class="bi bi-check-circle"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card bg-grad-teal">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-num">{{ stats.closed }}</div><div class="stat-label">Closed</div></div>
+        <i class="bi bi-archive"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card bg-grad-red">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-num">{{ stats.rejected }}</div><div class="stat-label">Rejected</div></div>
+        <i class="bi bi-x-circle"></i>
+      </div>
+    </div>
+  </div>
+  {% if current_user.is_admin %}
+  <div class="col-6 col-lg-3">
+    <div class="stat-card bg-grad-blue">
+      <div class="d-flex justify-content-between">
+        <div><div class="stat-num">{{ stats.users }}</div><div class="stat-label">Total Users</div></div>
+        <i class="bi bi-people"></i>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header d-flex justify-content-between align-items-center bg-transparent">
+    <h6 class="mb-0">Recent Complaints</h6>
+    {% if current_user.is_admin %}
+      <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-primary">View All</a>
+    {% else %}
+      <a href="{{ url_for('main.new_complaint') }}" class="btn btn-sm btn-primary">+ New Complaint</a>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr><th>ID</th><th>Title</th>{% if current_user.is_admin %}<th>User</th>{% endif %}
+              <th>Category</th><th>Priority</th><th>Status</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for c in recent %}
+          <tr>
+            <td>#{{ c.id if current_user.is_admin else c.user_seq }}</td>
+            <td>{{ c.title }}</td>
+            {% if current_user.is_admin %}<td>{{ c.owner.full_name }}</td>{% endif %}
+            <td>{{ c.category }}</td>
+            <td><span class="priority-{{ c.priority }}">{{ c.priority }}</span></td>
+            <td><span class="status-badge st-{{ c.status|replace(' ','') }}">{{ c.status }}</span></td>
+            <td class="text-secondary small">{{ c.created_at.strftime('%d %b %Y') }}</td>
+            <td><a href="{{ url_for('main.view_complaint', cid=c.id) }}" class="btn btn-sm btn-outline-secondary">View</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="8" class="text-center text-secondary py-4">No complaints yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode=='edit' else 'New' }} Complaint{% endblock %}
+{% block page_title %}{{ 'Edit Complaint' if mode=='edit' else 'New Complaint' }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data"
+              action="{{ url_for('main.edit_complaint', cid=c.id) if mode=='edit' else url_for('main.new_complaint') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="mb-3">
+            <label class="form-label">Complaint Title</label>
+            <input type="text" name="title" class="form-control" value="{{ form.title or '' }}" required>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Category</label>
+              <select name="category" class="form-select" required>
+                <option value="">-- Select --</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {{ 'selected' if form.category==cat }}>{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Priority</label>
+              <select name="priority" class="form-select" required>
+                {% for p in ['Low','Medium','High'] %}
+                <option value="{{ p }}" {{ 'selected' if form.priority==p }}>{{ p }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="5" required>{{ form.description or '' }}</textarea>
+          </div>
+          {% if mode == 'edit' and c.attachments %}
+          <div class="mb-2">
+            <label class="form-label">Current Attachments</label>
+            <ul class="mb-0">
+              {% for a in c.attachments %}
+              <li><a href="{{ url_for('main.uploaded_file', filename=a.filename) }}" target="_blank">
+                <i class="bi bi-paperclip"></i> {{ a.original_name }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          <div class="mb-3">
+            <label class="form-label">{{ 'Add Another Attachment (optional)' if mode=='edit' else 'Attachment (optional)' }}</label>
+            <input type="file" name="attachment" class="form-control" accept=".pdf,.jpg,.jpeg,.png">
+            <div class="form-text">Allowed: PDF, JPG, JPEG, PNG. Max size 5 MB.</div>
+          </div>
+          <button type="submit" class="btn btn-primary">
+            {{ 'Update Complaint' if mode=='edit' else 'Submit Complaint' }}
+          </button>
+          <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

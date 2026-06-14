@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="avatar" style="width:64px;height:64px;font-size:22px">{{ current_user.full_name[:2]|upper }}</div>
+          <div>
+            <h4 class="mb-0">{{ current_user.full_name }}</h4>
+            <span class="badge {{ 'bg-danger' if current_user.is_admin else 'bg-success' }}">
+              {{ 'Admin' if current_user.is_admin else 'User' }}
+            </span>
+          </div>
+        </div>
+        <table class="table">
+          <tr><th width="40%">Email</th><td>{{ current_user.email }}</td></tr>
+          <tr><th>Mobile</th><td>{{ current_user.mobile }}</td></tr>
+          <tr><th>Status</th><td>{{ 'Active' if current_user.is_active else 'Inactive' }}</td></tr>
+          <tr><th>Member Since</th><td>{{ current_user.created_at.strftime('%d %b %Y') }}</td></tr>
+        </table>
+        <a href="{{ url_for('auth.change_password') }}" class="btn btn-outline-primary">
+          <i class="bi bi-key"></i> Change Password
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Complaint #{{ c.id if current_user.is_admin else c.user_seq }}{% endblock %}
+{% block page_title %}Complaint #{{ c.id if current_user.is_admin else c.user_seq }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start">
+          <h4>{{ c.title }}</h4>
+          <span class="status-badge st-{{ c.status|replace(' ','') }}">{{ c.status }}</span>
+        </div>
+        <div class="text-secondary small mb-3">
+          {{ c.category }} &middot; <span class="priority-{{ c.priority }}">{{ c.priority }} priority</span>
+          &middot; Submitted {{ c.created_at.strftime('%d %b %Y, %H:%M') }}
+          {% if current_user.is_admin %} &middot; by {{ c.owner.full_name }} ({{ c.owner.email }}){% endif %}
+        </div>
+        <p>{{ c.description }}</p>
+
+        {% if c.attachments %}
+        <div class="mt-3">
+          <strong>Attachments:</strong>
+          <ul class="mb-0">
+            {% for a in c.attachments %}
+            <li><a href="{{ url_for('main.uploaded_file', filename=a.filename) }}" target="_blank">
+              <i class="bi bi-paperclip"></i> {{ a.original_name }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Comments -->
+    <div class="card shadow-sm">
+      <div class="card-header bg-transparent"><h6 class="mb-0">Comments & Activity</h6></div>
+      <div class="card-body">
+        {% for cm in comments %}
+        <div class="mb-3 pb-2 border-bottom">
+          <div class="d-flex justify-content-between">
+            <strong>{{ cm.author.full_name }}
+              {% if cm.is_admin_remark %}<span class="badge bg-danger">Admin</span>{% endif %}
+            </strong>
+            <span class="text-secondary small">{{ cm.created_at.strftime('%d %b %Y, %H:%M') }}</span>
+          </div>
+          <div>{{ cm.message }}</div>
+        </div>
+        {% else %}
+        <p class="text-secondary">No comments yet.</p>
+        {% endfor %}
+
+        <form method="POST" action="{{ url_for('main.add_comment', cid=c.id) }}" class="mt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="input-group">
+            <input type="text" name="message" class="form-control" placeholder="Add a comment..." required>
+            <button class="btn btn-primary" type="submit">Post</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin actions -->
+  {% if current_user.is_admin %}
+  <div class="col-lg-4">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header bg-transparent"><h6 class="mb-0">Update Status</h6></div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('admin.update_status', cid=c.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <select name="status" class="form-select mb-2">
+            {% for s in statuses %}
+            <option value="{{ s }}" {{ 'selected' if c.status==s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+          <textarea name="remark" class="form-control mb-2" rows="2" placeholder="Add a remark (optional)"></textarea>
+          <button class="btn btn-primary w-100" type="submit">Update</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
