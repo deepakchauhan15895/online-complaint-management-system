@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: complaint-management-system
+    name: complainthub-vgu
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
